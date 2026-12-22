@@ -21,7 +21,15 @@ def validate():
         '2026-10-19',
         '2026-10-20',
         '2026-10-12',
-        '2026年10月開催'
+        '2026年10月開催',
+        '2026年12月10日',
+        '2026年12月11日',
+        '2026年12月3日',
+        '2026-12-10',
+        '2026-12-11',
+        '2026-12-03',
+        '基礎研修（2026年度 第3回）',
+        '2026年12月開催'
     ]
     old_jissen_patterns = [
         '2026年11月5日',
@@ -139,8 +147,6 @@ def validate():
 
             # 公開表示の基礎研修・実践研修新日程・情報検証
             required_strings = [
-                '2026年12月10日',
-                '2026年12月3日(木)',
                 '2026年度 第4回',
                 '2027年2月4日',
                 '2027年1月28日',
@@ -167,11 +173,11 @@ def validate():
                 print("FAILED: index.html contains '追加募集受付中'")
                 sys.exit(1)
 
-            # Googleフォームへのリンクを含む btn-cta の出現回数が7であること（実践研修第2回の追加により6から7に増加）
+            # Googleフォームへのリンクを含む btn-cta の出現回数が6であること（基礎研修第3回・2026年12月開催の削除により7から6に減少）
             all_a_tags = re.findall(r'<a\s+[^>]+>', text)
             form_cta_count = sum(1 for a in all_a_tags if google_form_url in a and 'btn-cta' in a)
-            if form_cta_count != 7:
-                print(f"FAILED: Expected exactly 7 Google form CTA buttons, found {form_cta_count}")
+            if form_cta_count != 6:
+                print(f"FAILED: Expected exactly 6 Google form CTA buttons, found {form_cta_count}")
                 sys.exit(1)
 
             # 画面FAQの申込締切の回答（HTML）に年月日が無いこと
@@ -200,10 +206,10 @@ def validate():
                 print("FAILED: index.html contains '受講をお申し込む'")
                 sys.exit(1)
 
-            # 2. 「受講を申し込む」が4回（HERO 1回 ＋ 基礎研修第3回 1回 ＋ 基礎研修第4回 1回 ＋ 実践研修第2回 1回）であること
+            # 2. 「受講を申し込む」が3回（HERO 1回 ＋ 基礎研修第4回 1回 ＋ 実践研修第2回 1回）であること
             apply_btn_count = text.count('受講を申し込む')
-            if apply_btn_count != 4:
-                print(f"FAILED: Expected exactly 4 occurrences of '受講を申し込む', found {apply_btn_count}")
+            if apply_btn_count != 3:
+                print(f"FAILED: Expected exactly 3 occurrences of '受講を申し込む', found {apply_btn_count}")
                 sys.exit(1)
 
             # 3. 「お申込みの完了だけでは、受講は確定しません。」が全体で3回（HERO 1回、FAQ画面表示 1回、JSON-LD 1回）出現すること
@@ -223,10 +229,10 @@ def validate():
                 print(f"FAILED: Expected exactly 2 occurrences of '※受講確定は「受講決定通知」の送付をもって行います。', found {kiso_confirm_note_count}")
                 sys.exit(1)
 
-            # 7. a.btn-cta の数が7個（事前調査6個より1つ多い数）であること
+            # 7. a.btn-cta の数が6個であること（基礎研修第3回・2026年12月開催の削除後）
             cta_btn_matches = re.findall(r'<a\s+[^>]*class="[^"]*\bbtn-cta\b[^"]*"', text)
-            if len(cta_btn_matches) != 7:
-                print(f"FAILED: Expected exactly 7 a.btn-cta elements, found {len(cta_btn_matches)}")
+            if len(cta_btn_matches) != 6:
+                print(f"FAILED: Expected exactly 6 a.btn-cta elements, found {len(cta_btn_matches)}")
                 sys.exit(1)
 
             # 旧基礎研修情報・旧実践研修第1回情報の残存チェック
@@ -254,8 +260,8 @@ def validate():
 
                 if "@graph" in data:
                     all_events = [item for item in data["@graph"] if item.get("@type") == "Event"]
-                    if len(all_events) != 3:
-                        print(f"FAILED: Expected exactly 3 Event objects, found {len(all_events)}")
+                    if len(all_events) != 2:
+                        print(f"FAILED: Expected exactly 2 Event objects, found {len(all_events)}")
                         sys.exit(1)
 
                     kiso_oct_events = []
@@ -332,51 +338,9 @@ def validate():
                         print(f"FAILED: Expected 0 基礎研修(10月) Event, found {len(kiso_oct_events)}")
                         sys.exit(1)
 
-                    # 基礎研修（2026年12月開催）Eventの検証
-                    if len(kiso_dec_events) != 1:
-                        print(f"FAILED: Expected exactly 1 基礎研修(2026年12月) Event, found {len(kiso_dec_events)}")
-                        sys.exit(1)
-                    kiso_dec = kiso_dec_events[0]
-                    if "東京都強度行動障害支援者養成研修（基礎研修・2026年12月開催）" not in kiso_dec.get("name", ""):
-                        print(f"FAILED: 基礎研修(2026年12月) name mismatch: {kiso_dec.get('name')}")
-                        sys.exit(1)
-                    if "第3回" not in kiso_dec.get("description", ""):
-                        print("FAILED: 基礎研修(2026年12月) description missing '第3回'")
-                        sys.exit(1)
-                    if kiso_dec.get("startDate") != "2026-12-10T09:30:00+09:00":
-                        print(f"FAILED: 基礎研修(2026年12月) startDate mismatch: {kiso_dec.get('startDate')}")
-                        sys.exit(1)
-                    if kiso_dec.get("endDate") != "2026-12-11T17:30:00+09:00":
-                        print(f"FAILED: 基礎研修(2026年12月) endDate mismatch: {kiso_dec.get('endDate')}")
-                        sys.exit(1)
-                    if kiso_dec.get("eventStatus") != "https://schema.org/EventScheduled":
-                        print(f"FAILED: 基礎研修(2026年12月) eventStatus mismatch: {kiso_dec.get('eventStatus')}")
-                        sys.exit(1)
-                    if kiso_dec.get("eventAttendanceMode") != "https://schema.org/OfflineEventAttendanceMode":
-                        print("FAILED: 基礎研修(2026年12月) eventAttendanceMode not Offline")
-                        sys.exit(1)
-                    if kiso_dec.get("performer", {}).get("name") != "若林佳史":
-                        print(f"FAILED: 基礎研修(2026年12月) performer mismatch: {kiso_dec.get('performer')}")
-                        sys.exit(1)
-
-                    kiso_dec_offers = kiso_dec.get("offers", {})
-                    if str(kiso_dec_offers.get("price")) != "21500":
-                        print(f"FAILED: 基礎研修(2026年12月) price mismatch: {kiso_dec_offers.get('price')}")
-                        sys.exit(1)
-                    if kiso_dec_offers.get("priceCurrency") != "JPY":
-                        print(f"FAILED: 基礎研修(2026年12月) priceCurrency mismatch: {kiso_dec_offers.get('priceCurrency')}")
-                        sys.exit(1)
-                    if kiso_dec_offers.get("availability") != "https://schema.org/InStock":
-                        print(f"FAILED: 基礎研修(2026年12月) availability mismatch: {kiso_dec_offers.get('availability')}")
-                        sys.exit(1)
-                    if kiso_dec_offers.get("validFrom") != "2026-10-30":
-                        print(f"FAILED: 基礎研修(2026年12月) validFrom mismatch: {kiso_dec_offers.get('validFrom')}")
-                        sys.exit(1)
-                    if kiso_dec_offers.get("validThrough") != "2026-12-03":
-                        print(f"FAILED: 基礎研修(2026年12月) validThrough mismatch: {kiso_dec_offers.get('validThrough')}")
-                        sys.exit(1)
-                    if kiso_dec_offers.get("url") != google_form_url:
-                        print(f"FAILED: 基礎研修(2026年12月) url mismatch: {kiso_dec_offers.get('url')}")
+                    # 基礎研修（2026年12月開催）Eventが0件であることの検証（終了・削除済み）
+                    if len(kiso_dec_events) != 0:
+                        print(f"FAILED: Expected 0 基礎研修(2026年12月) Event, found {len(kiso_dec_events)}")
                         sys.exit(1)
 
                     # 基礎研修（2027年2月開催）Eventの検証
