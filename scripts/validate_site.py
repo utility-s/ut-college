@@ -151,7 +151,7 @@ def validate():
                 '2027年2月4日',
                 '2027年1月28日',
                 '2027年1月14日',
-                '2027年1月7日(木)',
+                '定員に達しました',  # 実践研修（2027年1月）は定員10名到達で受付終了（2026-12-27）
                 '実践研修（2026年度 第2回）',
                 '21,500円',
                 '17,980円',
@@ -173,11 +173,11 @@ def validate():
                 print("FAILED: index.html contains '追加募集受付中'")
                 sys.exit(1)
 
-            # Googleフォームへのリンクを含む btn-cta の出現回数が6であること（基礎研修第3回・2026年12月開催の削除により7から6に減少）
+            # Googleフォームへのリンクを含む btn-cta の出現回数が5であること（実践研修2027年1月の定員到達・受付終了により6から5に減少）
             all_a_tags = re.findall(r'<a\s+[^>]+>', text)
             form_cta_count = sum(1 for a in all_a_tags if google_form_url in a and 'btn-cta' in a)
-            if form_cta_count != 6:
-                print(f"FAILED: Expected exactly 6 Google form CTA buttons, found {form_cta_count}")
+            if form_cta_count != 5:
+                print(f"FAILED: Expected exactly 5 Google form CTA buttons, found {form_cta_count}")
                 sys.exit(1)
 
             # 画面FAQの申込締切の回答（HTML）に年月日が無いこと
@@ -206,10 +206,10 @@ def validate():
                 print("FAILED: index.html contains '受講をお申し込む'")
                 sys.exit(1)
 
-            # 2. 「受講を申し込む」が3回（HERO 1回 ＋ 基礎研修第4回 1回 ＋ 実践研修第2回 1回）であること
+            # 2. 「受講を申し込む」が2回（HERO 1回 ＋ 基礎研修第4回 1回。実践研修第2回は定員到達で受付終了）であること
             apply_btn_count = text.count('受講を申し込む')
-            if apply_btn_count != 3:
-                print(f"FAILED: Expected exactly 3 occurrences of '受講を申し込む', found {apply_btn_count}")
+            if apply_btn_count != 2:
+                print(f"FAILED: Expected exactly 2 occurrences of '受講を申し込む', found {apply_btn_count}")
                 sys.exit(1)
 
             # 3. 「お申込みの完了だけでは、受講は確定しません。」が全体で3回（HERO 1回、FAQ画面表示 1回、JSON-LD 1回）出現すること
@@ -229,10 +229,10 @@ def validate():
                 print(f"FAILED: Expected exactly 2 occurrences of '※受講確定は「受講決定通知」の送付をもって行います。', found {kiso_confirm_note_count}")
                 sys.exit(1)
 
-            # 7. a.btn-cta の数が6個であること（基礎研修第3回・2026年12月開催の削除後）
+            # 7. a.btn-cta の数が5個であること（実践研修2027年1月の定員到達・受付終了後）
             cta_btn_matches = re.findall(r'<a\s+[^>]*class="[^"]*\bbtn-cta\b[^"]*"', text)
-            if len(cta_btn_matches) != 6:
-                print(f"FAILED: Expected exactly 6 a.btn-cta elements, found {len(cta_btn_matches)}")
+            if len(cta_btn_matches) != 5:
+                print(f"FAILED: Expected exactly 5 a.btn-cta elements, found {len(cta_btn_matches)}")
                 sys.exit(1)
 
             # 旧基礎研修情報・旧実践研修第1回情報の残存チェック
